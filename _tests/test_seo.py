@@ -326,6 +326,36 @@ class StructuredData(unittest.TestCase):
             self.assertEqual(items[-1]["item"], BASE + PAGES[g]["url"], g)
 
 
+    def test_article_real_dates_and_visible_update(self):
+        protected = {"index.html", "ar/index.html", "scanned-pdf-to-word.html",
+                     "how-to-convert-pdf-to-word.html", "pdf-to-word-faq.html"}
+        pages = [p for p, v in PAGES.items() if "published" in v]
+        self.assertGreaterEqual(len(pages), 9)
+        for page in PAGES:
+            arts = [i for i in ld_items(page) if i["@type"] == "Article"]
+            self.assertEqual(len(arts), 1 if page in pages else 0, page)
+        for page in pages:
+            self.assertNotIn(page, protected)
+            v = PAGES[page]
+            a = next(i for i in ld_items(page) if i["@type"] == "Article")
+            h1 = re.search(r"<h1[^>]*>(.*?)</h1>", read(page), re.S).group(1)
+            self.assertEqual(norm(re.sub(r"<[^>]+>", "", h1)), norm(a["headline"]), page)
+            self.assertEqual(a["description"], v["description"], page)
+            self.assertEqual(a["url"], BASE + v["url"], page)
+            self.assertEqual(a["author"], {"@id": BASE + "/#organization"}, page)
+            self.assertEqual(a["publisher"], {"@id": BASE + "/#organization"}, page)
+            self.assertNotIn("aggregateRating", a)
+            # real dates: published = first commit of the file; modified between published and the last commit
+            git = lambda *args: subprocess.run(["git", *args], cwd=SITE, capture_output=True, text=True).stdout.split()
+            first = git("log", "--follow", "--diff-filter=A", "--format=%cs", "--", page)
+            last = git("log", "-1", "--format=%cs", "--", page)
+            if first:
+                self.assertEqual(a["datePublished"], first[-1], page)
+                self.assertTrue(a["datePublished"] <= a["dateModified"] <= last[0], page)
+            self.assertEqual((a["datePublished"], a["dateModified"]), (v["published"], v["modified"]), page)
+            self.assertIn(f'Last updated: <time datetime="{v["modified"]}">', read(page), page)
+
+
 class Social(unittest.TestCase):
     def test_open_graph_and_twitter(self):
         from PIL import Image

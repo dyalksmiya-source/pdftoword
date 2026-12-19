@@ -7,6 +7,10 @@ What it writes (always between markers, so re-running is safe):
   - structured data: Organization + WebSite on every indexable page, and
     WebApplication with the Free and Pro offers (Pro price from
     site-config.json) on the converter pages.        data-seo="site" / "app"
+  - Article (headline = H1, real git dates "published"/"modified" from
+    seo.json) on guides that have those dates, plus a visible
+    "Last updated" line under the hero text.   data-seo="article"
+                                                <!-- updated:start/end -->
   - internal links: index.html -> clean URLs (/, /fr/, /ar/).
   - footer columns (one standard footer per language).  <!-- footer:start/end -->
   - "Related guides" on every guide; guides block on the home pages.
@@ -18,6 +22,7 @@ Usage (from website/):
     python _tools/apply_seo.py           # update the pages
     python _tools/apply_seo.py --check   # exit 1 if a page is out of date
 """
+import datetime
 import html
 import json
 import re
@@ -206,6 +211,24 @@ def app_graph(page):
             ]}
 
 
+def h1_text(s):
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", s, flags=re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).split())
+
+
+def article_graph(page, s):
+    # Article on guide pages that have real git dates in seo.json ("published" = first commit,
+    # "modified" = last content commit). Never invented; checked by _tests/test_seo.py.
+    p = CFG["pages"][page]
+    org = {"@id": BASE + "/#organization"}
+    url = abs_url(p["url"])
+    return {"@context": "https://schema.org", "@type": "Article",
+            "headline": h1_text(s), "description": p["description"], "url": url,
+            "mainEntityOfPage": url, "inLanguage": p["lang"],
+            "image": CFG["image"]["url"], "author": org, "publisher": org,
+            "datePublished": p["published"], "dateModified": p["modified"]}
+
+
 def apply_ld(page, s):
     p = CFG["pages"][page]
     # drop old hand-written Organization / WebSite / SoftwareApplication blocks and our own
@@ -228,6 +251,8 @@ def apply_ld(page, s):
         blocks = [ld(site_graph(p["lang"]), "site")]
         if page in APP_PAGES:
             blocks.append(ld(app_graph(page), "app"))
+        if "published" in p:
+            blocks.append(ld(article_graph(page, s), "article"))
         head += "\n" + "\n".join(blocks)
     # one blank line at most between head tags, so a second run changes nothing
     head = re.sub(r"\n(?:[ \t]*\n){2,}", "\n\n", head)
@@ -324,12 +349,26 @@ def apply_blocks(page, s):
     return s
 
 
+def apply_updated(page, s):
+    # visible "Last updated" line under the hero text, same date as the Article dateModified
+    s = re.sub(r"\n?[ \t]*<!-- updated:start -->.*?<!-- updated:end -->", "", s, flags=re.S)
+    p = CFG["pages"][page]
+    if "modified" not in p:
+        return s
+    d = datetime.date.fromisoformat(p["modified"])
+    line = (f'      <!-- updated:start --><p class="hero-sub">Last updated: <time datetime="{d.isoformat()}">'
+            f'{d:%B} {d.day}, {d.year}</time></p><!-- updated:end -->')
+    i = s.index("</p>", s.index("<h1")) + len("</p>")
+    return s[:i] + "\n" + line + s[i:]
+
+
 def render(page, s):
     s = clean_links(page, s)
     s = apply_head(page, s)
     s = apply_ld(page, s)
     s = apply_footer(page, s)
     s = apply_blocks(page, s)
+    s = apply_updated(page, s)
     return s
 
 
