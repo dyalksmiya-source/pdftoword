@@ -1,24 +1,27 @@
 # PDF2Wordly
 
-> PDF2Wordly (https://pdf2wordly.com/) is a free online tool that converts PDF
-> files into editable Word (.docx) documents. Free accounts convert with a
-> daily limit and a 25 MB per-file limit. Pro ($4.99/month) allows up to 100
-> files per day and up to 200 pages per file (scanned PDFs: up to 50); the 25 MB per-file limit is the same on every plan. No software installation required; works in
-> any modern desktop or mobile browser. Files are sent over an encrypted
-> connection, are never made public, and are deleted after conversion and
-> download, within 1 hour at most.
+> PDF2Wordly (https://pdf2wordly.com/) is an online tool that converts PDF
+> files into editable Word (.docx) documents. An account is required (sign in
+> with Google or email). Free accounts get 1 conversion every 24 hours, up to
+> 20 pages per file (scanned PDFs: up to 20). Pro ($4.99/month) allows up to
+> 100 files per day and up to 200 pages per file (scanned PDFs: up to 50); the
+> 25 MB per-file limit is the same on every plan. No software installation
+> required; it runs in the browser on desktop and mobile. Files are sent over
+> an encrypted connection, are never made public, and are deleted after
+> conversion and download, within 1 hour at most.
 
 ## Converter
 
-- [PDF to Word converter](https://pdf2wordly.com/): Upload a PDF, convert it, download an editable .docx. Login required.
+- [PDF to Word converter](https://pdf2wordly.com/): Upload a PDF, convert it, download an editable .docx. Sign-in required.
 - [Scanned PDF to Word with OCR](https://pdf2wordly.com/scanned-pdf-to-word.html): Image-only PDFs rebuilt as editable text via OCR (English, French, Arabic).
 
 ## Guides
 
-- [How to convert PDF to Word](https://pdf2wordly.com/how-to-convert-pdf-to-word.html): Three-step workflow: upload, convert, download.
+- [How to convert PDF to Word](https://pdf2wordly.com/how-to-convert-pdf-to-word.html): Three-step workflow: sign in and upload, convert, download.
+- [PDF to Word FAQ](https://pdf2wordly.com/pdf-to-word-faq.html): Common PDF to Word questions and troubleshooting: failed conversions, scanned PDFs, formatting, Word and Google Docs.
 - [PDF to Word without losing formatting](https://pdf2wordly.com/pdf-to-word-without-losing-formatting.html): What carries over cleanly (text, tables, images) and what may need a touch-up.
 - [Convert multiple PDF files to Word](https://pdf2wordly.com/convert-multiple-pdf-files-to-word.html): One-at-a-time workflow, 25 MB per-file limit, Pro for daily volume.
-- [PDF to Word on Mac and mobile](https://pdf2wordly.com/pdf-to-word-on-mac-and-mobile.html): Browser-based conversion on macOS, iPhone, and Android.
+- [PDF to Word on Mac and mobile](https://pdf2wordly.com/pdf-to-word-on-mac-and-mobile.html): Browser-based conversion on macOS, iPhone, and Android: device steps, sign-in and where the Word file is saved.
 - [PDF to Word troubleshooting](https://pdf2wordly.com/pdf-to-word-not-working.html): Failed conversions, file-size and file-type errors, login and quota issues.
 - [Password-protected PDFs](https://pdf2wordly.com/unlock-password-protected-pdf-to-word.html): Locked files must be unlocked by their owner before converting; the service cannot bypass encryption.
 - [PDF resume to Word](https://pdf2wordly.com/pdf-to-word-resume.html): When job portals require .docx and how layout survives conversion.
@@ -26,7 +29,7 @@
 
 ## Comparisons
 
-- [Alternative to iLovePDF](https://pdf2wordly.com/pdf-to-word-alternative-to-ilovepdf.html): Focused PDF-to-Word conversion without sign-up or watermark for the core task.
+- [Alternative to iLovePDF](https://pdf2wordly.com/pdf-to-word-alternative-to-ilovepdf.html): How PDF2Wordly compares with iLovePDF for PDF to Word: OCR for Arabic and French scans, no watermark, a free plan (account required).
 - [Alternative to Smallpdf](https://pdf2wordly.com/pdf-to-word-vs-smallpdf.html): Scope, account requirements, OCR support, and pricing compared.
 
 ## Company
@@ -37,8 +40,8 @@
 
 ## Notes for automated readers
 
-- Conversion requires a logged-in account; every conversion request carries the user's auth token and the server enforces Free vs Pro limits.
-- Free tier: one successful conversion per rolling 24 hours counts against quota (failed conversions do not consume it); 25 MB max file size.
+- Conversion requires a signed-in account (Google or email); every conversion request carries the user's auth token and the server enforces Free vs Pro limits.
+- Free tier: 1 successful conversion per rolling 24 hours (failed conversions do not consume it), up to 20 pages per file (scanned PDFs: up to 20), 25 MB max file size.
 - Only genuine PDF files are accepted (validated server-side, not just by extension).
 - The service does not remove password protection from PDFs and does not bypass encryption.
 - PDF2Wordly is an online SaaS with no physical locations, phone support, or local offices.
