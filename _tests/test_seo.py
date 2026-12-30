@@ -356,6 +356,23 @@ class StructuredData(unittest.TestCase):
             self.assertIn(f'Last updated: <time datetime="{v["modified"]}">', read(page), page)
 
 
+    def test_faq_page_schema_matches_visible_questions(self):
+        for page, v in PAGES.items():
+            if not v.get("faq_from_page"):
+                continue
+            s = read(page)
+            body = s[s.index('<article class="legal-body">'):s.index("</article>")]
+            visible = [norm(re.sub(r"<[^>]+>", "", q)) for q in re.findall(r"<h3[^>]*>(.*?)</h3>", body, re.S)]
+            faqs = [i for i in ld_items(page) if i["@type"] == "FAQPage"]
+            self.assertEqual(len(faqs), 1, page)
+            self.assertEqual([norm(q["name"]) for q in faqs[0]["mainEntity"]], visible, page)
+            self.assertGreaterEqual(len(visible), 10, page)
+            text = norm(" ".join(parse(page).text))
+            text = re.sub(r"\s+([.,;:!?)])", r"\1", text).replace("( ", "(")
+            for q in faqs[0]["mainEntity"]:
+                self.assertIn(norm(q["acceptedAnswer"]["text"]), text, f"{page}: answer not visible: {q['name']}")
+
+
 class Social(unittest.TestCase):
     def test_open_graph_and_twitter(self):
         from PIL import Image

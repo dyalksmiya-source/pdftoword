@@ -125,6 +125,7 @@
     },
     "pdf-to-word-faq.html": {
       "url": "/pdf-to-word-faq.html", "lang": "en", "index": true, "type": "article",
+      "faq_from_page": true,
       "title": "PDF to Word FAQ: Common Questions & Solutions | PDF2Wordly",
       "description": "Answers to common PDF to Word questions: why conversions go wrong and how to fix them, scanned PDFs, formatting, options without Adobe, and AI tools.",
       "primary": "pdf to word faq",

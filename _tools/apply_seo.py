@@ -11,6 +11,8 @@ What it writes (always between markers, so re-running is safe):
     seo.json) on guides that have those dates, plus a visible
     "Last updated" line under the hero text.   data-seo="article"
                                                 <!-- updated:start/end -->
+  - FAQPage from the visible <h3> questions + answers on pages with
+    "faq_from_page": true in seo.json.             data-seo="faq"
   - internal links: index.html -> clean URLs (/, /fr/, /ar/).
   - footer columns (one standard footer per language).  <!-- footer:start/end -->
   - "Related guides" on every guide; guides block on the home pages.
@@ -229,6 +231,23 @@ def article_graph(page, s):
             "datePublished": p["published"], "dateModified": p["modified"]}
 
 
+def page_faq(s):
+    # FAQPage built from the visible questions (<h3> in the article body) and the text that follows each one,
+    # up to the next question / section / call-to-action. Same words as the page; checked by _tests/test_seo.py.
+    body = s[s.index('<article class="legal-body">'):s.index("</article>")]
+    parts = re.split(r"<h3[^>]*>(.*?)</h3>", body, flags=re.S)
+    items = []
+    for i in range(1, len(parts), 2):
+        ans = parts[i + 1]
+        ans = re.split(r'<div class="article-cta"|<div class="legal-section"|<h2', ans)[0]
+        ans = re.sub(r"</div>\s*$", "", ans.strip())
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", ans)).split())
+        text = re.sub(r"\s+([.,;:!?)])", r"\1", text).replace("( ", "(")
+        q = " ".join(html.unescape(re.sub(r"<[^>]+>", "", parts[i])).split())
+        items.append({"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": text}})
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}
+
+
 def apply_ld(page, s):
     p = CFG["pages"][page]
     # drop old hand-written Organization / WebSite / SoftwareApplication blocks and our own
@@ -253,6 +272,8 @@ def apply_ld(page, s):
             blocks.append(ld(app_graph(page), "app"))
         if "published" in p:
             blocks.append(ld(article_graph(page, s), "article"))
+        if p.get("faq_from_page"):
+            blocks.append(ld(page_faq(s), "faq"))
         head += "\n" + "\n".join(blocks)
     # one blank line at most between head tags, so a second run changes nothing
     head = re.sub(r"\n(?:[ \t]*\n){2,}", "\n\n", head)
