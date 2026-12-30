@@ -62,11 +62,11 @@
     },
     "pdf-to-word-tables-and-business-documents.html": {
       "url": "/pdf-to-word-tables-and-business-documents.html", "lang": "en", "index": true, "type": "article",
-      "published": "2026-09-23", "modified": "2026-11-25",
+      "published": "2026-09-23", "modified": "2026-12-30",
       "title": "PDF Tables to Word: Invoices & Reports | PDF2Wordly",
       "description": "Convert PDF tables, invoices and financial reports to editable Word: what carries over well, what to check after converting, and how to fix it fast.",
       "primary": "pdf table to word",
-      "secondary": ["convert invoice pdf to word", "pdf report to word", "pdf to word with tables"]
+      "secondary": ["convert invoice pdf to word", "pdf report to word", "pdf to word with tables", "copy table from pdf to word", "how to copy table from pdf to word"]
     },
     "pdf-to-word-resume.html": {
       "url": "/pdf-to-word-resume.html", "lang": "en", "index": true, "type": "article",

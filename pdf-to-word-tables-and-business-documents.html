@@ -50,6 +50,11 @@
     },
     {
       "@type": "Question",
+      "name": "How do I copy a table from a PDF to Word without breaking it?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Convert the PDF to Word first, then open the .docx, select the table and copy it into your document. Copying straight from a PDF viewer copies text, not rows and columns, so the table often breaks; the converted table is already a Word table." }
+    },
+    {
+      "@type": "Question",
       "name": "Should I convert an invoice or receipt to Word, or use Excel instead?",
       "acceptedAnswer": { "@type": "Answer", "text": "If you need to edit the wording, letterhead, or layout of the document, Word is the right target. If you need to calculate or analyze the numbers inside it, extracting the data into a spreadsheet tool is a better fit than Word." }
     },
@@ -128,7 +133,7 @@
     "@id": "https://pdf2wordly.com/#organization"
   },
   "datePublished": "2026-09-23",
-  "dateModified": "2026-11-25"
+  "dateModified": "2026-12-30"
 }
 </script>
 </head>
@@ -229,7 +234,7 @@
       <p class="eyebrow">Guide</p>
       <h1>Converting PDF Tables and Business Documents to Word</h1>
       <p class="hero-sub">Invoices, reports, and anything built around a table need a bit more attention than a plain text PDF. Here's what to expect, and how to check the result before you rely on it.</p>
-      <!-- updated:start --><p class="hero-sub">Last updated: <time datetime="2026-11-25">November 25, 2026</time></p><!-- updated:end -->
+      <!-- updated:start --><p class="hero-sub">Last updated: <time datetime="2026-12-30">December 30, 2026</time></p><!-- updated:end -->
     </div>
   </section>
 
@@ -242,6 +247,7 @@
           <ul>
             <li><a href="#why-harder">Why tables are harder than plain text</a></li>
             <li><a href="#what-to-expect">What to expect from the conversion</a></li>
+            <li><a href="#copy-one-table">Copying one table into Word</a></li>
             <li><a href="#business-docs">Invoices, reports, and other business documents</a></li>
             <li><a href="#word-or-excel">Word or Excel?</a></li>
             <li><a href="#faq">Frequently asked questions</a></li>
@@ -290,6 +296,19 @@
             </div>
           </div>
 
+          <div class="legal-section" id="copy-one-table">
+            <h2>Copying one table from a PDF into Word</h2>
+            <p>If you only need one table, it is tempting to select it in your PDF viewer and paste it into Word. That often breaks the table: a PDF viewer copies text, not rows and columns, so the cells can paste as plain lines, run together, or come out in the wrong order when the page has several columns. Apple's Preview, for example, copies selected text from a PDF, and offers an Option-key selection to copy a single column of a table (<a href="https://support.apple.com/guide/preview/select-and-copy-text-in-a-pdf-prvw1020/mac" rel="noopener">Apple Support</a>), but that is still text, not a Word table.</p>
+            <p>A more reliable way to copy a table from a PDF to Word:</p>
+            <ol class="legal-list ol-numbered">
+              <li><strong>Convert the PDF</strong> to Word with <a href="/#converter">the converter</a>. Tables with clear grid lines or consistent column spacing become real Word tables.</li>
+              <li><strong>Open the .docx</strong> and find the table you need.</li>
+              <li><strong>Select the whole table</strong> by dragging from its first cell to its last, then copy it.</li>
+              <li><strong>Paste it into your own document.</strong> It is already a Word table, so it arrives with its rows and columns; check the numbers and fix any merged headers.</li>
+            </ol>
+            <p>If the table is part of a scanned page, there is no text to copy at all: the converter reads it with OCR first, and tables with clear ruled lines become Word tables (see <a href="/scanned-pdf-to-word.html">scanned PDF to Word</a>).</p>
+          </div>
+
           <div class="legal-section" id="business-docs">
             <h2>Invoices, reports, and other business documents</h2>
             <p>Invoices, purchase orders, and financial reports are really just tables with a letterhead and some surrounding text, so the same conversion logic applies. The most common reason to convert one is to edit the wording — correcting a client's name, updating terms, or reusing a template — rather than to recalculate the numbers inside it. For that, converting to Word and editing directly is the fastest path. Converting a batch of invoices? See <a href="/convert-multiple-pdf-files-to-word.html">converting several PDF files</a> for the quickest way to do them one after another.</p>
@@ -309,6 +328,9 @@
 
             <h3 style="font-size:16px;margin-bottom:8px;">Can PDF2Wordly convert tables into an editable Word table?</h3>
             <p>Yes, in most cases. Tables with clear grid lines or consistent column spacing convert into real, editable Word tables. Very dense or borderless tables sometimes need a quick check afterward to confirm columns lined up correctly.</p>
+
+            <h3 style="font-size:16px;margin-bottom:8px;">How do I copy a table from a PDF to Word without breaking it?</h3>
+            <p>Convert the PDF to Word first, then open the .docx, select the table and copy it into your document. Copying straight from a PDF viewer copies text, not rows and columns, so the table often breaks; the converted table is already a Word table.</p>
 
             <h3 style="font-size:16px;margin-bottom:8px;">Should I convert an invoice or receipt to Word, or use Excel instead?</h3>
             <p>If you need to edit the wording, letterhead, or layout of the document, Word is the right target. If you need to calculate or analyze the numbers inside it, extracting the data into a spreadsheet tool is a better fit than Word.</p>
