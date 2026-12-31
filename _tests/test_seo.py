@@ -253,10 +253,46 @@ class SitemapLastmodIgnoresFooter(unittest.TestCase):
             self.assertEqual(bs.lastmod(page, repo=d), "2020-01-01")
             commit(body("B", "f2"), "2022-01-01")                     # real content change
             self.assertEqual(bs.lastmod(page, repo=d), "2022-01-01")
+            Path(d, page).write_text(body("B", "f2"), encoding="utf-8", newline="\r\n")  # CRLF working copy only
+            self.assertEqual(bs.lastmod(page, repo=d), "2022-01-01")
             Path(d, page).write_text(body("B", "f3"), encoding="utf-8", newline="\n")   # uncommitted, footer only
             self.assertEqual(bs.lastmod(page, repo=d), "2022-01-01")
             Path(d, page).write_text(body("C", "f3"), encoding="utf-8", newline="\n")   # uncommitted content change
             self.assertEqual(bs.lastmod(page, repo=d), datetime.date.today().isoformat())
+
+
+class ChecksIgnoreLineEndings(unittest.TestCase):
+    """A CRLF working copy (git autocrlf=true on Windows, after a branch switch) must never look "out of date"."""
+
+    @staticmethod
+    def load(name):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(name, SITE / "_tools" / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_apply_seo_crlf_page_is_up_to_date(self):
+        seo = self.load("apply_seo")
+        for page in ["index.html", "ar/index.html", "fr/index.html", "pdf-to-word-faq.html", "about.html"]:
+            crlf = read(page).replace("\r\n", "\n").replace("\n", "\r\n")
+            stale, new = seo.check_text(page, crlf)
+            self.assertFalse(stale, page)
+            self.assertNotIn("\r", new, page)
+
+    def test_apply_site_config_crlf_page_is_up_to_date(self):
+        cfg = self.load("apply_site_config")
+        for page in ["index.html", "fr/index.html", "ar/index.html"]:
+            crlf = read(page).replace("\r\n", "\n").replace("\n", "\r\n")
+            changed, updated, unknown = cfg.check_text(crlf)
+            self.assertFalse(changed, page)
+            self.assertEqual(unknown, set(), page)
+
+    def test_apply_seo_still_detects_real_change(self):
+        seo = self.load("apply_seo")
+        broken = read("about.html").replace("<title>", "<title>X ", 1).replace("\n", "\r\n")
+        stale, _ = seo.check_text("about.html", broken)
+        self.assertTrue(stale)
 
 
 class Links(unittest.TestCase):

@@ -43,6 +43,13 @@ def apply(text):
     return ELEMENT.sub(replace, text), unknown
 
 
+def check_text(text):
+    """(changed, updated, unknown) with line endings ignored (CRLF working copies count as LF)."""
+    text = text.replace("\r\n", "\n")
+    updated, unknown = apply(text)
+    return updated != text, updated, unknown
+
+
 def main():
     check = "--check" in sys.argv
     changed, total, unknown_keys = [], 0, set()
@@ -51,9 +58,9 @@ def main():
             continue
         original = page.read_bytes().decode("utf-8")
         total += len(ELEMENT.findall(original))
-        updated, unknown = apply(original)
+        is_changed, updated, unknown = check_text(original)
         unknown_keys |= unknown
-        if updated != original:
+        if is_changed:
             changed.append(page.relative_to(SITE).as_posix())
             if not check:
                 page.write_bytes(updated.encode("utf-8"))

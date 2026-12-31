@@ -395,6 +395,14 @@ def render(page, s):
     return s
 
 
+def check_text(page, old):
+    """(stale, new) for one page. Line endings are ignored: a CRLF working copy (git autocrlf on Windows)
+    is compared and regenerated as LF, so a branch switch never shows a false "out of date"."""
+    old = old.replace("\r\n", "\n")
+    new = render(page, old)
+    return new != old, new
+
+
 def main():
     check = "--check" in sys.argv
     stale = []
@@ -404,9 +412,8 @@ def main():
                      if not p.relative_to(SITE).parts[0].startswith(("_", ".")) and p.relative_to(SITE).as_posix() not in CFG["pages"])
     for page in pages:
         f = SITE / page
-        old = f.read_bytes().decode("utf-8")
-        new = render(page, old)
-        if new != old:
+        stale_page, new = check_text(page, f.read_bytes().decode("utf-8"))
+        if stale_page:
             stale.append(page)
             if not check:
                 f.write_bytes(new.encode("utf-8"))

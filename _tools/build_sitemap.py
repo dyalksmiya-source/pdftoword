@@ -84,7 +84,7 @@ def build():
 def main():
     new = build()
     target = SITE / "sitemap.xml"
-    old = target.read_text(encoding="utf-8") if target.exists() else ""
+    old = target.read_bytes().decode("utf-8").replace("\r\n", "\n") if target.exists() else ""  # line endings ignored
     if "--check" in sys.argv:
         print("sitemap.xml", "up to date" if new == old else "OUT OF DATE")
         return 0 if new == old else 1
