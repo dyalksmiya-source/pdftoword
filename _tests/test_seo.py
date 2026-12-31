@@ -229,6 +229,36 @@ class Sitemap(unittest.TestCase):
                 self.assertNotIn(p.get("url", page), [l.replace(BASE, "") for l in locs])
 
 
+class SitemapLastmodIgnoresFooter(unittest.TestCase):
+    """A change inside the generated footer block only must never move <lastmod> (Google: lastmod = significant changes)."""
+
+    def test_footer_only_change_keeps_lastmod(self):
+        import datetime, importlib.util, os, tempfile
+        spec = importlib.util.spec_from_file_location("build_sitemap", SITE / "_tools" / "build_sitemap.py")
+        bs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bs)
+        page = "p.html"
+        body = lambda main, foot: (f"<html><main>{main}</main><footer>\n<!-- footer:start: generated -->\n"
+                                   f"<ul><li>{foot}</li></ul>\n<!-- footer:end -->\n</footer></html>\n")
+        with tempfile.TemporaryDirectory() as d:
+            def commit(text, date):
+                Path(d, page).write_text(text, encoding="utf-8", newline="\n")
+                env = dict(os.environ, GIT_AUTHOR_DATE=f"{date}T12:00:00", GIT_COMMITTER_DATE=f"{date}T12:00:00")
+                for cmd in (["add", page], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", date]):
+                    subprocess.run(["git", "-C", d, *cmd], check=True, env=env, capture_output=True)
+            subprocess.run(["git", "-C", d, "init", "-q"], check=True)
+            subprocess.run(["git", "-C", d, "config", "core.autocrlf", "false"], check=True)
+            commit(body("A", "f1"), "2020-01-01")
+            commit(body("A", "f2"), "2021-01-01")                     # footer only
+            self.assertEqual(bs.lastmod(page, repo=d), "2020-01-01")
+            commit(body("B", "f2"), "2022-01-01")                     # real content change
+            self.assertEqual(bs.lastmod(page, repo=d), "2022-01-01")
+            Path(d, page).write_text(body("B", "f3"), encoding="utf-8", newline="\n")   # uncommitted, footer only
+            self.assertEqual(bs.lastmod(page, repo=d), "2022-01-01")
+            Path(d, page).write_text(body("C", "f3"), encoding="utf-8", newline="\n")   # uncommitted content change
+            self.assertEqual(bs.lastmod(page, repo=d), datetime.date.today().isoformat())
+
+
 class Links(unittest.TestCase):
     def test_no_internal_link_to_index_html(self):
         for page in PAGES:

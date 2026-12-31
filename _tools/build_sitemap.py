@@ -1,8 +1,10 @@
 """Build sitemap.xml from _tools/seo.json (indexable pages only).
 
 - One <url> per page with "index": true, in seo.json order.
-- <lastmod>: the date of the page's last git commit; today if the page has
-  uncommitted changes (it is about to be published).
+- <lastmod>: the date of the last git commit that changed the page's content;
+  today if the page has uncommitted content changes (it is about to be published).
+  A change inside the generated footer block only (<!-- footer:start ... footer:end -->)
+  is not a content change and never moves lastmod (Google: lastmod = significant changes).
 - xhtml:link hreflang alternates (+ x-default) for pages with translations.
 
 Usage (from website/):
@@ -11,6 +13,7 @@ Usage (from website/):
 """
 import datetime
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,14 +24,39 @@ CFG = json.loads((Path(__file__).resolve().parent / "seo.json").read_text(encodi
 BASE = CFG["site"]
 
 
-def git(*args):
-    return subprocess.run(["git", "-C", str(SITE), *args], capture_output=True, text=True).stdout.strip()
+def git(*args, repo=None):
+    return subprocess.run(["git", "-C", str(repo or SITE), *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace").stdout.strip()
 
 
-def lastmod(page):
-    if git("status", "--porcelain", "--", page):
-        return datetime.date.today().isoformat()
-    return git("log", "-1", "--format=%cs", "--", page) or datetime.date.today().isoformat()
+FOOTER_BLOCK = re.compile(r"<!-- footer:start.*?<!-- footer:end -->", re.S)
+
+
+def content_of(html):
+    """Page text without the generated footer block (footer-only edits are not content changes)."""
+    return FOOTER_BLOCK.sub("", html.replace("\r\n", "\n"))
+
+
+def show(rev, page, repo=None):
+    r = subprocess.run(["git", "-C", str(repo or SITE), "show", f"{rev}:{page}"], capture_output=True)
+    return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
+
+
+def lastmod(page, repo=None):
+    repo = Path(repo or SITE)
+    today = datetime.date.today().isoformat()
+    if git("status", "--porcelain", "--", page, repo=repo):
+        head = show("HEAD", page, repo)
+        work = (repo / page).read_text(encoding="utf-8") if (repo / page).exists() else ""
+        if head is None or content_of(head) != content_of(work):
+            return today
+    for line in git("log", "--format=%H %cs", "--", page, repo=repo).splitlines():
+        sha, date = line.split()
+        before = show(sha + "^", page, repo)
+        after = show(sha, page, repo)
+        if before is None or after is None or content_of(before) != content_of(after):
+            return date
+    return git("log", "-1", "--format=%cs", "--", page, repo=repo) or today
 
 
 def build():
